@@ -4,7 +4,6 @@ import { Button } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { Tag } from 'primeng/tag';
 
-import { NotificationService } from '../../core/services/notification.service';
 import { SubscriptionStore } from '../../core/stores/subscription.store';
 import { formatCurrency } from '../../core/utils/currency.util';
 import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
@@ -323,7 +322,6 @@ import { PixelLoaderComponent } from '../../shared/components/pixel-loader/pixel
 })
 export class DashboardComponent implements OnInit {
   readonly store = inject(SubscriptionStore);
-  private readonly notificationService = inject(NotificationService);
 
   readonly categoryChartData = computed(() => {
     const breakdown = this.store.categoryBreakdown();
@@ -370,7 +368,6 @@ export class DashboardComponent implements OnInit {
     if (this.store.subscriptions().length === 0) {
       this.store.loadAll();
     }
-    setTimeout(() => this.notificationService.checkBillingReminders(), 1000);
   }
 
   formatDate(dateStr: string): string {

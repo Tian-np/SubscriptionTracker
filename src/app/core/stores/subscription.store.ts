@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { catchError, forkJoin, Observable, of, tap } from 'rxjs';
+import { catchError, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { Category } from '../models/category.model';
@@ -14,6 +14,7 @@ import { CurrencyApiService } from '../services/currency-api.service';
 import { SubbyService } from '../services/subby.service';
 import { SubscriptionApiService } from '../services/subscription-api.service';
 import { SupabaseSubscriptionService } from '../services/supabase-subscription.service';
+import { advanceBillingDateUntilFuture } from '../utils/billing-date.util';
 import { convertCurrency, daysUntil, toMonthlyAmount } from '../utils/currency.util';
 
 @Injectable({ providedIn: 'root' })
@@ -145,6 +146,9 @@ export class SubscriptionStore {
           if (rates) {
             this.exchangeRates.set(rates);
           }
+        }),
+        switchMap(() => this.advancePastBillingDates()),
+        tap(() => {
           this.loading.set(false);
           this.subby.onLoadDone();
         }),
@@ -211,6 +215,29 @@ export class SubscriptionStore {
         }),
       )
       .subscribe();
+  }
+
+  /** เลื่อน nextBillingDate ของรายการที่เลยวันตัดบัตรแล้ว */
+  advancePastBillingDates(): Observable<void> {
+    const toAdvance = this.activeSubscriptions().filter((sub) => daysUntil(sub.nextBillingDate) < 0);
+
+    if (toAdvance.length === 0) {
+      return of(void 0);
+    }
+
+    const updates = toAdvance.map((sub) => {
+      const nextDate = advanceBillingDateUntilFuture(sub.nextBillingDate, sub.billingCycle);
+      return this.subscriptionApi.update(sub.id, { nextBillingDate: nextDate }).pipe(
+        tap((updated) => {
+          if (updated) {
+            this.subscriptions.update((list) => list.map((s) => (s.id === sub.id ? updated : s)));
+          }
+        }),
+        catchError(() => of(null)),
+      );
+    });
+
+    return forkJoin(updates).pipe(map(() => void 0));
   }
 
   setBaseCurrency(currency: string): void {

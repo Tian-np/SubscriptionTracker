@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, effect, inject, OnInit } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Button } from 'primeng/button';
 import { Toast } from 'primeng/toast';
@@ -120,9 +120,21 @@ export class AppLayoutComponent implements OnInit {
 
   readonly useSupabase = environment.useSupabase;
 
+  constructor() {
+    effect(() => {
+      if (!this.store.loading()) {
+        this.notificationService.checkBillingReminders();
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.notificationService.init();
     this.subby.refreshContext();
+
+    if (!this.store.loading() && this.store.subscriptions().length === 0) {
+      this.store.loadAll();
+    }
   }
 
   async toggleNotifications(): Promise<void> {

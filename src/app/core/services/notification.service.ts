@@ -6,6 +6,8 @@ import { SubscriptionStore } from '../stores/subscription.store';
 import { formatCurrency } from '../utils/currency.util';
 import { PushNotificationService } from './push-notification.service';
 
+const SHOWN_TAGS_KEY = 'subtracker_shown_tags';
+
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly messageService = inject(MessageService);
@@ -16,6 +18,7 @@ export class NotificationService {
   private readonly shownTags = new Set<string>();
 
   init(): void {
+    this.loadShownTags();
     this.pushService.init();
 
     document.addEventListener('visibilitychange', () => {
@@ -35,10 +38,11 @@ export class NotificationService {
       const { subscription, daysUntil, amountInBaseCurrency } = item;
       const amount = formatCurrency(amountInBaseCurrency, base);
       const dayLabel = daysUntil === 0 ? 'วันนี้' : daysUntil === 1 ? 'พรุ่งนี้' : `อีก ${daysUntil} วัน`;
-      const tag = `billing-${subscription.id}-${subscription.nextBillingDate}`;
+      const tag = `billing|${subscription.id}|${subscription.nextBillingDate}`;
 
       if (this.shownTags.has(tag)) continue;
       this.shownTags.add(tag);
+      this.saveShownTags();
 
       const title = `แจ้งเตือน: ${subscription.name}`;
       const detail = `ตัดบัตร${dayLabel} — ${amount}`;
@@ -58,5 +62,32 @@ export class NotificationService {
 
       this.pushService.showLocalNotification(title, detail, tag, daysUntil <= 1);
     }
+  }
+
+  private loadShownTags(): void {
+    try {
+      const raw = localStorage.getItem(SHOWN_TAGS_KEY);
+      if (!raw) return;
+
+      const tags = JSON.parse(raw) as string[];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      for (const tag of tags) {
+        const parts = tag.split('|');
+        const billingDate = parts[2];
+        if (!billingDate) continue;
+        const target = new Date(`${billingDate}T00:00:00`);
+        if (!Number.isNaN(target.getTime()) && target.getTime() >= today.getTime() - 60 * 86400000) {
+          this.shownTags.add(tag);
+        }
+      }
+    } catch {
+      localStorage.removeItem(SHOWN_TAGS_KEY);
+    }
+  }
+
+  private saveShownTags(): void {
+    localStorage.setItem(SHOWN_TAGS_KEY, JSON.stringify([...this.shownTags]));
   }
 }

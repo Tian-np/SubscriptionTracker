@@ -1,4 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { RegisterPushDto } from '../models/push.model';
@@ -66,6 +67,9 @@ export class PushNotificationService {
 
       if (!environment.vapidPublicKey) {
         this.isSubscribed.set(true);
+        this.lastError.set(
+          'เปิดการแจ้งเตือนในแอปแล้ว — ตั้งค่า VAPID keys เพื่อรับแจ้งเตือนตอนปิดแอป',
+        );
         return true;
       }
 
@@ -89,15 +93,7 @@ export class PushNotificationService {
         },
       };
 
-      this.pushApi.register(dto).subscribe({
-        next: () => {
-          this.isSubscribed.set(true);
-        },
-        error: () => {
-          this.lastError.set('ลงทะเบียน Push กับ server ไม่สำเร็จ');
-        },
-      });
-
+      await firstValueFrom(this.pushApi.register(dto));
       this.isSubscribed.set(true);
       return true;
     } catch (err) {

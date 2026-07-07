@@ -1,0 +1,3 @@
+# ปิด JWT verification — function นี้เรียกจาก cron ด้วย x-cron-secret ไม่ใช่ user JWT
+[functions.send-billing-reminders]
+verify_jwt = false
