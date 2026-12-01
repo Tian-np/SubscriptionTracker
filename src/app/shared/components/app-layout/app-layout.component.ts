@@ -104,9 +104,11 @@ import { PixelBuddyComponent } from '../pixel-buddy/pixel-buddy.component';
 
       <app-mobile-bottom-nav />
 
-      <!-- Desktop floating buddy -->
-      <div class="pointer-events-none fixed top-20 right-4 z-20 hidden lg:block">
-        <app-pixel-buddy sync [size]="72" />
+      <!-- Floating buddy (mobile / tablet / desktop) -->
+      <div
+        class="pointer-events-none fixed top-[calc(4.5rem+var(--safe-top))] right-3 z-20 sm:top-20 sm:right-4"
+      >
+        <app-pixel-buddy sync [size]="64" />
       </div>
     </div>
   `,
