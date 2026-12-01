@@ -105,7 +105,7 @@ import { PixelBuddyComponent } from '../pixel-buddy/pixel-buddy.component';
       <app-mobile-bottom-nav />
 
       <!-- Desktop floating buddy -->
-      <div class="pointer-events-none fixed right-4 bottom-20 z-20 hidden lg:block">
+      <div class="pointer-events-none fixed top-20 right-4 z-20 hidden lg:block">
         <app-pixel-buddy sync [size]="72" />
       </div>
     </div>

@@ -43,6 +43,7 @@ export const SUBSCRIPTION_ICON_OPTIONS: IconOption[] = [
   { value: 'pi pi-briefcase', label: 'Work' },
   { value: 'pi pi-home', label: 'Home' },
   { value: 'pi pi-car', label: 'Transport' },
+  { value: 'icon-train', label: 'Train' },
   { value: 'pi pi-ellipsis-h', label: 'Other' },
 ];
 
@@ -53,7 +54,7 @@ const CATEGORY_EXTRA_ICONS: Record<string, string[]> = {
   food: ['pi pi-shopping-cart', 'pi pi-shopping-bag', 'pi pi-gift'],
   hosting: ['pi pi-globe', 'pi pi-code', 'pi pi-database', 'pi pi-wifi'],
   health: ['pi pi-heart', 'pi pi-calendar', 'pi pi-shield'],
-  other: ['pi pi-star', 'pi pi-tag', 'pi pi-box'],
+  other: ['icon-train', 'pi pi-star', 'pi pi-tag', 'pi pi-box', 'pi pi-car'],
 };
 
 export function getIconsForCategory(categoryId: string | null): IconOption[] {
@@ -73,6 +74,9 @@ export function getIconsForCategory(categoryId: string | null): IconOption[] {
 }
 
 function iconLabel(iconClass: string): string {
-  const name = iconClass.replace('pi pi-', '').replace(/-/g, ' ');
+  const name = iconClass
+    .replace(/^pi pi-/, '')
+    .replace(/^icon-/, '')
+    .replace(/-/g, ' ');
   return name.charAt(0).toUpperCase() + name.slice(1);
 }

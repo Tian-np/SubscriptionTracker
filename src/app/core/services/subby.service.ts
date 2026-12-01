@@ -4,6 +4,8 @@ import { SubscriptionStore } from '../stores/subscription.store';
 
 export type SubbyMood = 'happy' | 'wave' | 'sad' | 'excited';
 export type SubbyVariant = 'default' | 'success' | 'warning' | 'danger' | 'celebrate';
+/** Pixel cat breeds (random on refresh) */
+export type SubbyBreed = 'gray' | 'orange' | 'ginger' | 'white' | 'dark' | 'patch' | 'cream' | 'brown' | 'slate' | 'tabby' | 'frost' | 'siamese' | 'cocoa';
 
 export type SubbyEvent =
   | 'idle'
@@ -24,6 +26,8 @@ interface SubbyReaction {
   speech: string;
   resetMs?: number;
 }
+
+const BREEDS: SubbyBreed[] = ['gray', 'orange', 'ginger', 'white', 'dark', 'patch', 'cream', 'brown', 'slate', 'tabby', 'frost', 'siamese', 'cocoa'];
 
 const REACTIONS: Record<SubbyEvent, SubbyReaction> = {
   idle: { mood: 'happy', variant: 'default', speech: '', resetMs: 0 },
@@ -50,6 +54,8 @@ export class SubbyService {
 
   private readonly mood = signal<SubbyMood>('happy');
   private readonly variant = signal<SubbyVariant>('default');
+  /** สุ่มครั้งเดียวต่อหน้า — รีเฟรชแล้วได้แมวตัวใหม่ */
+  private readonly breed = signal<SubbyBreed>(randomBreed());
   private readonly speech = signal<string | null>(null);
   private readonly tick = signal(0);
 
@@ -59,6 +65,7 @@ export class SubbyService {
   readonly state = computed(() => ({
     mood: this.mood(),
     variant: this.variant(),
+    breed: this.breed(),
     speech: this.speech(),
     tick: this.tick(),
   }));
@@ -151,4 +158,8 @@ export class SubbyService {
       this.resetTimer = null;
     }
   }
+}
+
+function randomBreed(): SubbyBreed {
+  return BREEDS[Math.floor(Math.random() * BREEDS.length)];
 }

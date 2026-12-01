@@ -7,7 +7,6 @@ import { Tag } from 'primeng/tag';
 import { SubscriptionStore } from '../../core/stores/subscription.store';
 import { formatCurrency } from '../../core/utils/currency.util';
 import { CurrencyFormatPipe } from '../../shared/pipes/currency-format.pipe';
-import { PixelBuddyComponent } from '../../shared/components/pixel-buddy/pixel-buddy.component';
 import { PixelLoaderComponent } from '../../shared/components/pixel-loader/pixel-loader.component';
 
 @Component({
@@ -18,37 +17,13 @@ import { PixelLoaderComponent } from '../../shared/components/pixel-loader/pixel
     ChartModule,
     Tag,
     CurrencyFormatPipe,
-    PixelBuddyComponent,
     PixelLoaderComponent,
   ],
-  styles: `
-    .dashboard-buddy-float {
-      animation: dashboard-buddy-float 3s ease-in-out infinite;
-    }
-
-    @keyframes dashboard-buddy-float {
-      0%,
-      100% {
-        transform: translateY(0);
-      }
-      50% {
-        transform: translateY(-6px);
-      }
-    }
-  `,
   template: `
     <div class="space-y-4 sm:space-y-6">
       <div class="pixel-frame relative overflow-visible rounded-xl bg-card/60 p-4 sm:p-5">
-        <div
-          class="dashboard-buddy-float pointer-events-none absolute -top-5 right-3 z-10 sm:-top-6 sm:right-5"
-        >
-          <app-pixel-buddy sync [size]="56" />
-        </div>
-
-        <div
-          class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
-        >
-          <div class="min-w-0 pr-14 sm:pr-16">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <div class="min-w-0">
             <h2 class="text-xl font-bold text-slate-100 sm:text-2xl">Dashboard</h2>
             <p class="text-xs text-slate-500 sm:text-sm">ภาพรวม subscription ของคุณในเดือนนี้ ✨</p>
           </div>
@@ -90,97 +65,41 @@ import { PixelLoaderComponent } from '../../shared/components/pixel-loader/pixel
           <app-pixel-loader label="กำลังโหลดข้อมูล..." />
         </div>
       } @else {
-        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          <div
-            class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
-          >
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <div
-                class="rounded-lg border border-accent/15 bg-accent/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
-              >
-                <i class="pi pi-wallet text-accent text-sm sm:text-base"></i>
-              </div>
-              <div class="min-w-0">
-                <p
-                  class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
-                >
-                  รวมต่อเดือน
-                </p>
-                <p class="truncate text-lg font-bold text-slate-100 sm:text-2xl">
-                  {{ store.monthlyTotal() | currencyFormat: store.baseCurrency() }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
-          >
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <div
-                class="rounded-lg border border-emerald-500/15 bg-emerald-500/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
-              >
-                <i class="pi pi-check-circle text-emerald-400/90 text-sm sm:text-base"></i>
-              </div>
-              <div>
-                <p
-                  class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
-                >
-                  ใช้งานอยู่
-                </p>
-                <p class="text-lg font-bold text-slate-100 sm:text-2xl">
-                  {{ store.activeSubscriptions().length }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
-          >
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <div
-                class="rounded-lg border border-amber-500/15 bg-amber-500/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
-              >
-                <i class="pi pi-bell text-amber-400/90 text-sm sm:text-base"></i>
-              </div>
-              <div>
-                <p
-                  class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
-                >
-                  ใกล้ตัดบัตร
-                </p>
-                <p class="text-lg font-bold text-slate-100 sm:text-2xl">
-                  {{ store.billingReminders().length }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
-          >
-            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-              <div
-                class="rounded-lg border border-rose-500/15 bg-rose-500/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
-              >
-                <i class="pi pi-times-circle text-rose-400/90 text-sm sm:text-base"></i>
-              </div>
-              <div>
-                <p
-                  class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
-                >
-                  ไม่ได้ใช้แล้ว
-                </p>
-                <p class="text-lg font-bold text-slate-100 sm:text-2xl">
-                  {{ store.inactiveSubscriptions().length }}
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div class="grid gap-4 lg:grid-cols-2 lg:gap-6">
+          <div class="rounded-xl border border-midnight-700 bg-card p-4 sm:rounded-2xl sm:p-5">
+            <h3
+              class="mb-3 flex items-center gap-2 text-base font-semibold text-slate-100 sm:mb-4 sm:text-lg"
+            >
+              <i class="pi pi-chart-pie text-accent"></i>
+              สรุปตามหมวด
+            </h3>
+            @if (store.categoryBreakdown().length === 0) {
+              <p class="py-8 text-center text-sm text-slate-600">ยังไม่มีข้อมูล</p>
+            } @else {
+              <div class="space-y-3">
+                @for (item of store.categoryBreakdown(); track item.category.id) {
+                  <div>
+                    <div class="mb-1 flex items-center justify-between text-sm">
+                      <span class="flex items-center gap-2 font-medium text-slate-300">
+                        <i [class]="item.category.icon" [style.color]="item.category.color"></i>
+                        {{ item.category.name }}
+                      </span>
+                      <span class="font-semibold text-slate-100">
+                        {{ item.total | currencyFormat: store.baseCurrency() }}
+                      </span>
+                    </div>
+                    <div class="h-1.5 overflow-hidden rounded-full bg-midnight-700">
+                      <div
+                        class="h-full rounded-full transition-all"
+                        [style.width.%]="percentOfTotal(item.total)"
+                        [style.background-color]="item.category.color"
+                      ></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
           <div class="rounded-xl border border-midnight-700 bg-card p-4 sm:rounded-2xl sm:p-5">
             <h3
               class="mb-3 flex items-center gap-2 text-base font-semibold text-slate-100 sm:mb-4 sm:text-lg"
@@ -228,39 +147,94 @@ import { PixelLoaderComponent } from '../../shared/components/pixel-loader/pixel
             }
           </div>
 
-          <div class="rounded-xl border border-midnight-700 bg-card p-4 sm:rounded-2xl sm:p-5">
-            <h3
-              class="mb-3 flex items-center gap-2 text-base font-semibold text-slate-100 sm:mb-4 sm:text-lg"
+          <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div
+              class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
             >
-              <i class="pi pi-chart-pie text-accent"></i>
-              สรุปตามหมวด
-            </h3>
-            @if (store.categoryBreakdown().length === 0) {
-              <p class="py-8 text-center text-sm text-slate-600">ยังไม่มีข้อมูล</p>
-            } @else {
-              <div class="space-y-3">
-                @for (item of store.categoryBreakdown(); track item.category.id) {
-                  <div>
-                    <div class="mb-1 flex items-center justify-between text-sm">
-                      <span class="flex items-center gap-2 font-medium text-slate-300">
-                        <i [class]="item.category.icon" [style.color]="item.category.color"></i>
-                        {{ item.category.name }}
-                      </span>
-                      <span class="font-semibold text-slate-100">
-                        {{ item.total | currencyFormat: store.baseCurrency() }}
-                      </span>
-                    </div>
-                    <div class="h-1.5 overflow-hidden rounded-full bg-midnight-700">
-                      <div
-                        class="h-full rounded-full transition-all"
-                        [style.width.%]="percentOfTotal(item.total)"
-                        [style.background-color]="item.category.color"
-                      ></div>
-                    </div>
-                  </div>
-                }
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <div
+                  class="rounded-lg border border-accent/15 bg-accent/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
+                >
+                  <i class="pi pi-wallet text-accent text-sm sm:text-base"></i>
+                </div>
+                <div class="min-w-0">
+                  <p
+                    class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
+                  >
+                    รวมต่อเดือน
+                  </p>
+                  <p class="truncate text-lg font-bold text-slate-100 sm:text-2xl">
+                    {{ store.monthlyTotal() | currencyFormat: store.baseCurrency() }}
+                  </p>
+                </div>
               </div>
-            }
+            </div>
+
+            <div
+              class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
+            >
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <div
+                  class="rounded-lg border border-emerald-500/15 bg-emerald-500/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
+                >
+                  <i class="pi pi-check-circle text-emerald-400/90 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                  <p
+                    class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
+                  >
+                    ใช้งานอยู่
+                  </p>
+                  <p class="text-lg font-bold text-slate-100 sm:text-2xl">
+                    {{ store.activeSubscriptions().length }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
+            >
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <div
+                  class="rounded-lg border border-amber-500/15 bg-amber-500/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
+                >
+                  <i class="pi pi-bell text-amber-400/90 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                  <p
+                    class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
+                  >
+                    ใกล้ตัดบัตร
+                  </p>
+                  <p class="text-lg font-bold text-slate-100 sm:text-2xl">
+                    {{ store.billingReminders().length }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="pixel-card rounded-xl border border-midnight-700 bg-card p-3 sm:rounded-2xl sm:p-5"
+            >
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <div
+                  class="rounded-lg border border-rose-500/15 bg-rose-500/10 p-2 sm:rounded-xl sm:p-3 flex justify-center"
+                >
+                  <i class="pi pi-times-circle text-rose-400/90 text-sm sm:text-base"></i>
+                </div>
+                <div>
+                  <p
+                    class="text-[10px] font-medium uppercase tracking-wide text-slate-500 sm:text-xs"
+                  >
+                    ไม่ได้ใช้แล้ว
+                  </p>
+                  <p class="text-lg font-bold text-slate-100 sm:text-2xl">
+                    {{ store.inactiveSubscriptions().length }}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 
